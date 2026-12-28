@@ -1,4 +1,4 @@
--- rapz potato graphic — halus, no particle, gui on/off
+-- rapz potato graphic — mobile compact gui
 local Players = game:GetService("Players")
 local Lighting = game:GetService("Lighting")
 local UIS = game:GetService("UserInputService")
@@ -22,35 +22,34 @@ local cfg = {
 local saved = {}
 local cachedParts = {}
 
--- panel
 local panel = Instance.new("Frame")
-panel.Size = UDim2.new(0, 200, 0, 110)
+panel.Size = UDim2.new(0, 150, 0, 82)
 panel.AnchorPoint = Vector2.new(0.5, 0.5)
 panel.Position = UDim2.new(0.5, 0, 0.5, 0)
 panel.BackgroundColor3 = Color3.fromRGB(16, 16, 20)
 panel.BorderSizePixel = 0
 panel.Active = true
 panel.Parent = sg
-Instance.new("UICorner", panel).CornerRadius = UDim.new(0, 8)
+Instance.new("UICorner", panel).CornerRadius = UDim.new(0, 6)
 local st = Instance.new("UIStroke", panel)
 st.Color = cfg.col
-st.Thickness = 1.5
+st.Thickness = 1.2
 
 local hdr = Instance.new("Frame")
-hdr.Size = UDim2.new(1, 0, 0, 28)
+hdr.Size = UDim2.new(1, 0, 0, 22)
 hdr.BackgroundColor3 = Color3.fromRGB(26, 26, 32)
 hdr.BorderSizePixel = 0
 hdr.Active = true
 hdr.Parent = panel
-Instance.new("UICorner", hdr).CornerRadius = UDim.new(0, 8)
+Instance.new("UICorner", hdr).CornerRadius = UDim.new(0, 6)
 
 local tl = Instance.new("TextLabel")
 tl.Size = UDim2.new(1, -12, 1, 0)
-tl.Position = UDim2.new(0, 10, 0, 0)
+tl.Position = UDim2.new(0, 8, 0, 0)
 tl.BackgroundTransparency = 1
-tl.Text = "RAPZ STORE"
+tl.Text = "POTATO GRAPHIC"
 tl.Font = Enum.Font.GothamBold
-tl.TextSize = 11
+tl.TextSize = 10
 tl.TextColor3 = cfg.col
 tl.TextXAlignment = Enum.TextXAlignment.Left
 tl.Parent = hdr
@@ -75,32 +74,31 @@ UIS.InputChanged:Connect(function(i)
 end)
 
 local toggleBtn = Instance.new("TextButton")
-toggleBtn.Size = UDim2.new(1, -12, 0, 30)
-toggleBtn.Position = UDim2.new(0, 6, 0, 36)
+toggleBtn.Size = UDim2.new(1, -12, 0, 24)
+toggleBtn.Position = UDim2.new(0, 6, 0, 26)
 toggleBtn.BackgroundColor3 = Color3.fromRGB(35, 35, 42)
 toggleBtn.BorderSizePixel = 0
 toggleBtn.Text = "POTATO [OFF]"
 toggleBtn.Font = Enum.Font.GothamBold
-toggleBtn.TextSize = 12
+toggleBtn.TextSize = 10
 toggleBtn.TextColor3 = Color3.fromRGB(240, 240, 240)
 toggleBtn.Active = true
 toggleBtn.Parent = panel
-Instance.new("UICorner", toggleBtn).CornerRadius = UDim.new(0, 5)
+Instance.new("UICorner", toggleBtn).CornerRadius = UDim.new(0, 4)
 
 local info = Instance.new("TextLabel")
-info.Size = UDim2.new(1, -12, 0, 30)
-info.Position = UDim2.new(0, 6, 0, 72)
+info.Size = UDim2.new(1, -12, 0, 24)
+info.Position = UDim2.new(0, 6, 0, 54)
 info.BackgroundTransparency = 1
-info.Text = "No particle, shadow off, quality 1.\nJalanan halus."
+info.Text = "No particle + quality 1"
 info.Font = Enum.Font.Gotham
-info.TextSize = 9
+info.TextSize = 8
 info.TextColor3 = Color3.fromRGB(140, 150, 160)
 info.TextXAlignment = Enum.TextXAlignment.Left
 info.TextYAlignment = Enum.TextYAlignment.Top
 info.TextWrapped = true
 info.Parent = panel
 
--- ========== APPLY POTATO ==========
 local function applyPotato()
     if not saved.lighting then
         saved.lighting = {
@@ -246,4 +244,4 @@ task.spawn(function()
     end
 end)
 
-print("[RAPZ POTATO GRAPHIC] loaded — gui on/off")
+print("[RAPZ POTATO GRAPHIC] loaded — mobile compact")
