@@ -1,31 +1,31 @@
--- rapz potato graphic v2 — flat color + no particle + mobile compact
+-- rapz fps boost v3 — flat color + no particle + halus
 local Players = game:GetService("Players")
 local Lighting = game:GetService("Lighting")
 local UIS = game:GetService("UserInputService")
 local LP = Players.LocalPlayer
 
-if _G.RapzPotato then pcall(function() _G.RapzPotato:Destroy() end) end
+if _G.RapzFPS then pcall(function() _G.RapzFPS:Destroy() end) end
 
 local sg = Instance.new("ScreenGui")
-sg.Name = "RapzPotato"
+sg.Name = "RapzFPS"
 sg.ResetOnSpawn = false
 sg.IgnoreGuiInset = true
 sg.DisplayOrder = 999
 sg.Parent = LP:WaitForChild("PlayerGui")
-_G.RapzPotato = sg
+_G.RapzFPS = sg
 
 local cfg = {
     enabled = false,
-    col = Color3.fromRGB(255, 180, 60),
+    flat = true,
+    col = Color3.fromRGB(80, 200, 255),
 }
 
 local saved = {}
 local cachedParts = {}
-local savedColors = {}
-local savedMaterials = {}
+local savedParts = {}
 
 local panel = Instance.new("Frame")
-panel.Size = UDim2.new(0, 150, 0, 82)
+panel.Size = UDim2.new(0, 160, 0, 105)
 panel.AnchorPoint = Vector2.new(0.5, 0.5)
 panel.Position = UDim2.new(0.5, 0, 0.5, 0)
 panel.BackgroundColor3 = Color3.fromRGB(16, 16, 20)
@@ -49,7 +49,7 @@ local tl = Instance.new("TextLabel")
 tl.Size = UDim2.new(1, -12, 1, 0)
 tl.Position = UDim2.new(0, 8, 0, 0)
 tl.BackgroundTransparency = 1
-tl.Text = "POTATO v2"
+tl.Text = "RAPZ FPS BOOST v3"
 tl.Font = Enum.Font.GothamBold
 tl.TextSize = 10
 tl.TextColor3 = cfg.col
@@ -75,59 +75,71 @@ UIS.InputChanged:Connect(function(i)
     end
 end)
 
-local toggleBtn = Instance.new("TextButton")
-toggleBtn.Size = UDim2.new(1, -12, 0, 24)
-toggleBtn.Position = UDim2.new(0, 6, 0, 26)
-toggleBtn.BackgroundColor3 = Color3.fromRGB(35, 35, 42)
-toggleBtn.BorderSizePixel = 0
-toggleBtn.Text = "POTATO [OFF]"
-toggleBtn.Font = Enum.Font.GothamBold
-toggleBtn.TextSize = 10
-toggleBtn.TextColor3 = Color3.fromRGB(240, 240, 240)
-toggleBtn.Active = true
-toggleBtn.Parent = panel
-Instance.new("UICorner", toggleBtn).CornerRadius = UDim.new(0, 4)
+local function mkBtn(y, txt)
+    local b = Instance.new("TextButton")
+    b.Size = UDim2.new(1, -12, 0, 24)
+    b.Position = UDim2.new(0, 6, 0, y)
+    b.BackgroundColor3 = Color3.fromRGB(35, 35, 42)
+    b.BorderSizePixel = 0
+    b.Text = txt
+    b.Font = Enum.Font.GothamBold
+    b.TextSize = 10
+    b.TextColor3 = Color3.fromRGB(240, 240, 240)
+    b.Active = true
+    b.Parent = panel
+    Instance.new("UICorner", b).CornerRadius = UDim.new(0, 4)
+    return b
+end
+
+local toggleBtn = mkBtn(26, "FPS BOOST [OFF]")
+local flatBtn = mkBtn(54, "FLAT COLOR [ON]")
+flatBtn.BackgroundColor3 = cfg.col
+flatBtn.TextColor3 = Color3.fromRGB(10, 14, 18)
 
 local info = Instance.new("TextLabel")
-info.Size = UDim2.new(1, -12, 0, 24)
-info.Position = UDim2.new(0, 6, 0, 54)
+info.Size = UDim2.new(1, -12, 0, 20)
+info.Position = UDim2.new(0, 6, 0, 82)
 info.BackgroundTransparency = 1
-info.Text = "Flat color + no particle"
+info.Text = "No particle + flat color"
 info.Font = Enum.Font.Gotham
 info.TextSize = 8
 info.TextColor3 = Color3.fromRGB(140, 150, 160)
 info.TextXAlignment = Enum.TextXAlignment.Left
 info.TextYAlignment = Enum.TextYAlignment.Top
-info.TextWrapped = true
 info.Parent = panel
 
--- ========== FLATTEN COLOR ==========
-local FLAT_COLOR = Color3.fromRGB(80, 80, 85)
-local FLAT_MATERIAL = Enum.Material.SmoothPlastic
+-- ========== FLAT COLOR ==========
+local FLAT_COLOR = Color3.fromRGB(200, 195, 185) -- warna kalem, bukan abu mati
+local FLAT_MAT = Enum.Material.SmoothPlastic
 
 local function flattenPart(p)
     if not p:IsA("BasePart") then return end
-    if not savedColors[p] then
-        savedColors[p] = {c = p.Color, m = p.Material}
+    if p:FindFirstChildOfClass("Humanoid") then return end
+    if p.Name == "HumanoidRootPart" or p.Name == "Head" then return end
+    if not savedParts[p] then
+        savedParts[p] = {c = p.Color, m = p.Material, t = p.Transparency}
     end
     pcall(function()
         p.Color = FLAT_COLOR
-        p.Material = FLAT_MATERIAL
+        p.Material = FLAT_MAT
     end)
 end
 
-local function restorePart(p)
-    local s = savedColors[p]
-    if s then
-        pcall(function()
-            p.Color = s.c
-            p.Material = s.m
-        end)
+local function restoreParts()
+    for p, s in pairs(savedParts) do
+        if p and p.Parent then
+            pcall(function()
+                p.Color = s.c
+                p.Material = s.m
+                p.Transparency = s.t
+            end)
+        end
     end
+    savedParts = {}
 end
 
--- ========== APPLY POTATO ==========
-local function applyPotato()
+-- ========== APPLY ==========
+local function applyBoost()
     if not saved.lighting then
         saved.lighting = {
             shadows = Lighting.GlobalShadows,
@@ -142,25 +154,23 @@ local function applyPotato()
     end
 
     Lighting.GlobalShadows = false
-    Lighting.Brightness = 1
-    Lighting.FogEnd = 200
+    Lighting.FogEnd = 500
     Lighting.FogStart = 0
-    Lighting.EnvironmentDiffuseScale = 0
-    Lighting.EnvironmentSpecularScale = 0
-    Lighting.Ambient = Color3.fromRGB(100, 100, 100)
-    Lighting.OutdoorAmbient = Color3.fromRGB(100, 100, 100)
+    Lighting.EnvironmentDiffuseScale = 0.5
+    Lighting.EnvironmentSpecularScale = 0.5
+    Lighting.Brightness = 1.5
+    Lighting.Ambient = Color3.fromRGB(110, 110, 110)
+    Lighting.OutdoorAmbient = Color3.fromRGB(110, 110, 110)
 
     pcall(function()
-        settings().Rendering.QualityLevel = Enum.QualityLevel.Level01
+        settings().Rendering.QualityLevel = Enum.QualityLevel.Level03
     end)
 
-    -- hapus particle + effect
     if #cachedParts == 0 then
         for _, d in ipairs(workspace:GetDescendants()) do
             if d:IsA("ParticleEmitter") or d:IsA("Smoke") or d:IsA("Fire") or d:IsA("Sparkles") or
-               d:IsA("Trail") or d:IsA("Beam") or d:IsA("Texture") or d:IsA("Decal") or
-               d:IsA("BloomEffect") or d:IsA("BlurEffect") or d:IsA("SunRaysEffect") or
-               d:IsA("DepthOfFieldEffect") or d:IsA("SelectionBox") then
+               d:IsA("Trail") or d:IsA("Beam") or d:IsA("BloomEffect") or d:IsA("BlurEffect") or
+               d:IsA("SunRaysEffect") or d:IsA("DepthOfFieldEffect") or d:IsA("SelectionBox") then
                 table.insert(cachedParts, d)
             end
         end
@@ -168,26 +178,15 @@ local function applyPotato()
 
     for _, d in ipairs(cachedParts) do
         if d and d.Parent then
-            if d:IsA("ParticleEmitter") or d:IsA("Smoke") or d:IsA("Fire") or d:IsA("Sparkles") or
-               d:IsA("Trail") or d:IsA("Beam") or d:IsA("SelectionBox") then
-                pcall(function() d.Enabled = false end)
-            elseif d:IsA("Texture") or d:IsA("Decal") then
-                pcall(function()
-                    if not d:GetAttribute("RapzSaved") then
-                        d:SetAttribute("RapzSaved", d.Transparency)
-                    end
-                    d.Transparency = 1
-                end)
-            else
-                pcall(function() d.Enabled = false end)
-            end
+            pcall(function() d.Enabled = false end)
         end
     end
 
-    -- flatten semua part jadi 1 warna
-    for _, d in ipairs(workspace:GetDescendants()) do
-        if d:IsA("BasePart") and d.Name ~= "HumanoidRootPart" then
-            flattenPart(d)
+    if cfg.flat then
+        for _, d in ipairs(workspace:GetDescendants()) do
+            if d:IsA("BasePart") then
+                flattenPart(d)
+            end
         end
     end
 
@@ -200,25 +199,16 @@ local function applyPotato()
             terrain.WaterTransparency = 1
         end
     end)
-
-    for _, d in ipairs(Lighting:GetChildren()) do
-        if d:IsA("Sky") then
-            pcall(function()
-                d.StarCount = 0
-                d.CelestialBodiesShown = false
-            end)
-        end
-    end
 end
 
-local function restorePotato()
+local function restoreBoost()
     if saved.lighting then
         Lighting.GlobalShadows = saved.lighting.shadows
-        Lighting.Brightness = saved.lighting.brightness
         Lighting.FogEnd = saved.lighting.fogEnd
         Lighting.FogStart = saved.lighting.fogStart
         Lighting.EnvironmentDiffuseScale = saved.lighting.diffuse
         Lighting.EnvironmentSpecularScale = saved.lighting.specular
+        Lighting.Brightness = saved.lighting.brightness
         Lighting.Ambient = saved.lighting.ambient
         Lighting.OutdoorAmbient = saved.lighting.outdoorAmbient
         saved.lighting = nil
@@ -230,24 +220,11 @@ local function restorePotato()
 
     for _, d in ipairs(cachedParts) do
         if d and d.Parent then
-            if d:IsA("ParticleEmitter") or d:IsA("Smoke") or d:IsA("Fire") or d:IsA("Sparkles") or
-               d:IsA("Trail") or d:IsA("Beam") or d:IsA("SelectionBox") then
-                pcall(function() d.Enabled = true end)
-            elseif d:IsA("Texture") or d:IsA("Decal") then
-                pcall(function()
-                    local s = d:GetAttribute("RapzSaved")
-                    if s then d.Transparency = s end
-                end)
-            else
-                pcall(function() d.Enabled = true end)
-            end
+            pcall(function() d.Enabled = true end)
         end
     end
 
-    for p, s in pairs(savedColors) do
-        if p and p.Parent then restorePart(p) end
-    end
-    savedColors = {}
+    restoreParts()
 
     pcall(function()
         local terrain = workspace:FindFirstChildOfClass("Terrain")
@@ -258,37 +235,45 @@ local function restorePotato()
             terrain.WaterTransparency = 0.5
         end
     end)
-
-    for _, d in ipairs(Lighting:GetChildren()) do
-        if d:IsA("Sky") then
-            pcall(function()
-                d.StarCount = 3000
-                d.CelestialBodiesShown = true
-            end)
-        end
-    end
 end
 
 toggleBtn.MouseButton1Click:Connect(function()
     cfg.enabled = not cfg.enabled
-    toggleBtn.Text = "POTATO [" .. (cfg.enabled and "ON" or "OFF") .. "]"
+    toggleBtn.Text = "FPS BOOST [" .. (cfg.enabled and "ON" or "OFF") .. "]"
     toggleBtn.BackgroundColor3 = cfg.enabled and cfg.col or Color3.fromRGB(35, 35, 42)
     toggleBtn.TextColor3 = cfg.enabled and Color3.fromRGB(10, 14, 18) or Color3.fromRGB(240, 240, 240)
     if cfg.enabled then
-        applyPotato()
+        applyBoost()
     else
-        restorePotato()
+        restoreBoost()
     end
 end)
 
-task.spawn(function()
-    while true do
-        task.wait(5)
-        if cfg.enabled then
-            cachedParts = {}
-            pcall(applyPotato)
+flatBtn.MouseButton1Click:Connect(function()
+    cfg.flat = not cfg.flat
+    flatBtn.Text = "FLAT COLOR [" .. (cfg.flat and "ON" or "OFF") .. "]"
+    flatBtn.BackgroundColor3 = cfg.flat and cfg.col or Color3.fromRGB(35, 35, 42)
+    flatBtn.TextColor3 = cfg.flat and Color3.fromRGB(10, 14, 18) or Color3.fromRGB(240, 240, 240)
+    if cfg.enabled then
+        if cfg.flat then
+            for _, d in ipairs(workspace:GetDescendants()) do
+                if d:IsA("BasePart") then flattenPart(d) end
+            end
+        else
+            restoreParts()
         end
     end
 end)
 
-print("[RAPZ POTATO v2] loaded — flat color + no particle")
+-- refresh particle baru tiap 15 detik
+task.spawn(function()
+    while true do
+        task.wait(15)
+        if cfg.enabled then
+            cachedParts = {}
+            pcall(applyBoost)
+        end
+    end
+end)
+
+print("[RAPZ FPS BOOST v3] loaded — flat color + no particle")
