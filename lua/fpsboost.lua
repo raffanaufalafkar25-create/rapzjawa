@@ -124,7 +124,6 @@ local function applyPotato()
         settings().Rendering.QualityLevel = Enum.QualityLevel.Level01
     end)
 
-    -- cache + disable particle/decal/texture/effect
     if #cachedParts == 0 then
         for _, d in ipairs(workspace:GetDescendants()) do
             if d:IsA("ParticleEmitter") or d:IsA("Smoke") or d:IsA("Fire") or d:IsA("Sparkles") or
@@ -154,7 +153,6 @@ local function applyPotato()
         end
     end
 
-    -- terrain water smooth
     pcall(function()
         local terrain = workspace:FindFirstChildOfClass("Terrain")
         if terrain then
@@ -165,7 +163,6 @@ local function applyPotato()
         end
     end)
 
-    -- sky simplifikasi
     for _, d in ipairs(Lighting:GetChildren()) do
         if d:IsA("Sky") then
             pcall(function()
@@ -239,7 +236,6 @@ toggleBtn.MouseButton1Click:Connect(function()
     end
 end)
 
--- keep potato ON kalau ada partikel baru spawn (cache refresh berkala)
 task.spawn(function()
     while true do
         task.wait(5)
