@@ -1,4 +1,4 @@
--- rapz potato graphic — mobile compact gui
+-- rapz potato graphic v2 — flat color + no particle + mobile compact
 local Players = game:GetService("Players")
 local Lighting = game:GetService("Lighting")
 local UIS = game:GetService("UserInputService")
@@ -21,6 +21,8 @@ local cfg = {
 
 local saved = {}
 local cachedParts = {}
+local savedColors = {}
+local savedMaterials = {}
 
 local panel = Instance.new("Frame")
 panel.Size = UDim2.new(0, 150, 0, 82)
@@ -47,7 +49,7 @@ local tl = Instance.new("TextLabel")
 tl.Size = UDim2.new(1, -12, 1, 0)
 tl.Position = UDim2.new(0, 8, 0, 0)
 tl.BackgroundTransparency = 1
-tl.Text = "POTATO GRAPHIC"
+tl.Text = "POTATO v2"
 tl.Font = Enum.Font.GothamBold
 tl.TextSize = 10
 tl.TextColor3 = cfg.col
@@ -90,7 +92,7 @@ local info = Instance.new("TextLabel")
 info.Size = UDim2.new(1, -12, 0, 24)
 info.Position = UDim2.new(0, 6, 0, 54)
 info.BackgroundTransparency = 1
-info.Text = "No particle + quality 1"
+info.Text = "Flat color + no particle"
 info.Font = Enum.Font.Gotham
 info.TextSize = 8
 info.TextColor3 = Color3.fromRGB(140, 150, 160)
@@ -99,6 +101,32 @@ info.TextYAlignment = Enum.TextYAlignment.Top
 info.TextWrapped = true
 info.Parent = panel
 
+-- ========== FLATTEN COLOR ==========
+local FLAT_COLOR = Color3.fromRGB(80, 80, 85)
+local FLAT_MATERIAL = Enum.Material.SmoothPlastic
+
+local function flattenPart(p)
+    if not p:IsA("BasePart") then return end
+    if not savedColors[p] then
+        savedColors[p] = {c = p.Color, m = p.Material}
+    end
+    pcall(function()
+        p.Color = FLAT_COLOR
+        p.Material = FLAT_MATERIAL
+    end)
+end
+
+local function restorePart(p)
+    local s = savedColors[p]
+    if s then
+        pcall(function()
+            p.Color = s.c
+            p.Material = s.m
+        end)
+    end
+end
+
+-- ========== APPLY POTATO ==========
 local function applyPotato()
     if not saved.lighting then
         saved.lighting = {
@@ -108,26 +136,31 @@ local function applyPotato()
             diffuse = Lighting.EnvironmentDiffuseScale,
             specular = Lighting.EnvironmentSpecularScale,
             brightness = Lighting.Brightness,
+            ambient = Lighting.Ambient,
+            outdoorAmbient = Lighting.OutdoorAmbient,
         }
     end
 
     Lighting.GlobalShadows = false
     Lighting.Brightness = 1
-    Lighting.FogEnd = 150
+    Lighting.FogEnd = 200
     Lighting.FogStart = 0
     Lighting.EnvironmentDiffuseScale = 0
     Lighting.EnvironmentSpecularScale = 0
+    Lighting.Ambient = Color3.fromRGB(100, 100, 100)
+    Lighting.OutdoorAmbient = Color3.fromRGB(100, 100, 100)
 
     pcall(function()
         settings().Rendering.QualityLevel = Enum.QualityLevel.Level01
     end)
 
+    -- hapus particle + effect
     if #cachedParts == 0 then
         for _, d in ipairs(workspace:GetDescendants()) do
             if d:IsA("ParticleEmitter") or d:IsA("Smoke") or d:IsA("Fire") or d:IsA("Sparkles") or
                d:IsA("Trail") or d:IsA("Beam") or d:IsA("Texture") or d:IsA("Decal") or
                d:IsA("BloomEffect") or d:IsA("BlurEffect") or d:IsA("SunRaysEffect") or
-               d:IsA("DepthOfFieldEffect") then
+               d:IsA("DepthOfFieldEffect") or d:IsA("SelectionBox") then
                 table.insert(cachedParts, d)
             end
         end
@@ -136,7 +169,7 @@ local function applyPotato()
     for _, d in ipairs(cachedParts) do
         if d and d.Parent then
             if d:IsA("ParticleEmitter") or d:IsA("Smoke") or d:IsA("Fire") or d:IsA("Sparkles") or
-               d:IsA("Trail") or d:IsA("Beam") then
+               d:IsA("Trail") or d:IsA("Beam") or d:IsA("SelectionBox") then
                 pcall(function() d.Enabled = false end)
             elseif d:IsA("Texture") or d:IsA("Decal") then
                 pcall(function()
@@ -148,6 +181,13 @@ local function applyPotato()
             else
                 pcall(function() d.Enabled = false end)
             end
+        end
+    end
+
+    -- flatten semua part jadi 1 warna
+    for _, d in ipairs(workspace:GetDescendants()) do
+        if d:IsA("BasePart") and d.Name ~= "HumanoidRootPart" then
+            flattenPart(d)
         end
     end
 
@@ -179,6 +219,8 @@ local function restorePotato()
         Lighting.FogStart = saved.lighting.fogStart
         Lighting.EnvironmentDiffuseScale = saved.lighting.diffuse
         Lighting.EnvironmentSpecularScale = saved.lighting.specular
+        Lighting.Ambient = saved.lighting.ambient
+        Lighting.OutdoorAmbient = saved.lighting.outdoorAmbient
         saved.lighting = nil
     end
 
@@ -189,7 +231,7 @@ local function restorePotato()
     for _, d in ipairs(cachedParts) do
         if d and d.Parent then
             if d:IsA("ParticleEmitter") or d:IsA("Smoke") or d:IsA("Fire") or d:IsA("Sparkles") or
-               d:IsA("Trail") or d:IsA("Beam") then
+               d:IsA("Trail") or d:IsA("Beam") or d:IsA("SelectionBox") then
                 pcall(function() d.Enabled = true end)
             elseif d:IsA("Texture") or d:IsA("Decal") then
                 pcall(function()
@@ -201,6 +243,11 @@ local function restorePotato()
             end
         end
     end
+
+    for p, s in pairs(savedColors) do
+        if p and p.Parent then restorePart(p) end
+    end
+    savedColors = {}
 
     pcall(function()
         local terrain = workspace:FindFirstChildOfClass("Terrain")
@@ -244,4 +291,4 @@ task.spawn(function()
     end
 end)
 
-print("[RAPZ POTATO GRAPHIC] loaded — mobile compact")
+print("[RAPZ POTATO v2] loaded — flat color + no particle")
